@@ -1,0 +1,22 @@
+# Example nftables policy: only UDP 1194 inbound, NAT for the VPN subnet.
+# Adjust the interface name (eth0) and add SSH rules for your management network.
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    udp dport 1194 accept
+    # add: tcp dport 22 ip saddr <your-management-ip> accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    iifname "tun0" accept
+  }
+}
+table ip nat {
+  chain postrouting {
+    type nat hook postrouting priority 100;
+    ip saddr 10.8.0.0/24 oifname "eth0" masquerade
+  }
+}

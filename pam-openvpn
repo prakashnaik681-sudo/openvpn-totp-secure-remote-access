@@ -1,0 +1,4 @@
+# /etc/pam.d/openvpn
+# Requires the TOTP code and the Unix password
+auth required pam_google_authenticator.so secret=/home/${USER}/.google_authenticator forward_pass
+@include common-auth
